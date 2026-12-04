@@ -1,10 +1,6 @@
-# Base de données SQLite locale (données personnelles, ne jamais versionner)
-data/*.db
-data/*.sqlite
-data/*.sqlite3
-data/*.db-journal
-data.db
-*.db
+# Identifiants de connexion locaux (si un jour ajoutés dans un fichier .env)
+.env
+.env.local
 
 # Éditeur / système
 .vscode/

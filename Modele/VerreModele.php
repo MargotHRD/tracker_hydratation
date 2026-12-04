@@ -44,10 +44,10 @@ class VerreModele
      */
     public function supprimerDernierVerreDuJour(string $jour): void
     {
-        // Sous-requête : SQLite n'accepte pas ORDER BY / LIMIT dans un DELETE par défaut.
+        // MySQL permet ORDER BY + LIMIT directement dans un DELETE mono-table.
+        // (Une sous-requête sur la même table, elle, serait refusée par MySQL.)
         $requete = $this->pdo->prepare(
-            'DELETE FROM verre
-             WHERE id = (SELECT id FROM verre WHERE jour = :jour ORDER BY id DESC LIMIT 1)'
+            'DELETE FROM verre WHERE jour = :jour ORDER BY id DESC LIMIT 1'
         );
         $requete->execute([':jour' => $jour]);
     }

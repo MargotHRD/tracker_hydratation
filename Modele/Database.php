@@ -2,10 +2,13 @@
 declare(strict_types=1);
 
 /**
- * Connexion à la base SQLite via PDO.
+ * Connexion à la base MySQL / MariaDB (XAMPP) via PDO, et création du schéma.
  *
- * Responsabilités : créer le dossier data/ si besoin, ouvrir la connexion,
- * configurer PDO et créer le schéma au premier lancement.
+ * Responsabilités : ouvrir la connexion, configurer PDO, puis rejouer database/schema.sql
+ * (base + table, idempotent) pour que l'application fonctionne dès le premier lancement.
+ *
+ * Paramètres lus dans les variables d'environnement (valeurs par défaut = XAMPP local) :
+ * DB_HOST, DB_PORT, DB_USER, DB_PASS.
  */
 class Database
 {
@@ -13,28 +16,32 @@ class Database
     private PDO $pdo;
 
     /**
-     * Ouvre (et initialise si nécessaire) la base de données.
+     * Ouvre la connexion puis crée la base et la table si elles n'existent pas.
      *
-     * @param string|null $cheminFichier Chemin du fichier SQLite ; par défaut data/hydratation.db
-     *                                   à la racine du projet.
-     * @throws RuntimeException Si le dossier data/ ne peut pas être créé.
-     * @throws PDOException     Si la connexion ou la création du schéma échoue.
+     * @throws RuntimeException Si le fichier de schéma est introuvable.
+     * @throws PDOException     Si le serveur MySQL est injoignable ou si les identifiants sont refusés.
      */
-    public function __construct(?string $cheminFichier = null)
+    public function __construct()
     {
-        $cheminFichier ??= dirname(__DIR__) . '/data/hydratation.db';
-        $dossier = dirname($cheminFichier);
+        $hote = getenv('DB_HOST') ?: '127.0.0.1';
+        $port = getenv('DB_PORT') ?: '3306';
+        $utilisateur = getenv('DB_USER') ?: 'root';
+        $motDePasse = getenv('DB_PASS') !== false ? (string) getenv('DB_PASS') : '';
 
-        // Création automatique du dossier ; le 2e is_dir() couvre une création concurrente.
-        if (!is_dir($dossier) && !mkdir($dossier, 0775, true) && !is_dir($dossier)) {
-            throw new RuntimeException('Impossible de créer le dossier de données.');
-        }
-
-        $this->pdo = new PDO('sqlite:' . $cheminFichier, null, null, [
-            // Exceptions plutôt que des erreurs silencieuses : une requête qui échoue ne passe pas inaperçue.
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]);
+        // Pas de nom de base dans le DSN : le schéma le crée puis le sélectionne (USE).
+        $this->pdo = new PDO(
+            "mysql:host={$hote};port={$port};charset=utf8mb4",
+            $utilisateur,
+            $motDePasse,
+            [
+                // Exceptions plutôt que des erreurs silencieuses : une requête qui échoue ne passe pas inaperçue.
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                // Vraies requêtes préparées côté serveur MySQL (et non émulées par PHP) :
+                // la séparation requête / données est alors garantie par le moteur.
+                PDO::ATTR_EMULATE_PREPARES => false,
+            ]
+        );
 
         $this->creerSchema();
     }
@@ -50,19 +57,20 @@ class Database
     }
 
     /**
-     * Crée la table « verre » si elle n'existe pas encore (idempotent grâce à IF NOT EXISTS).
+     * Exécute database/schema.sql : création de la base et de la table, sans duplication du SQL en PHP.
      *
      * @return void
+     * @throws RuntimeException Si le fichier schema.sql est introuvable.
      */
     private function creerSchema(): void
     {
-        $this->pdo->exec(
-            "CREATE TABLE IF NOT EXISTS verre (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                jour TEXT NOT NULL,                 -- format 'YYYY-MM-DD'
-                volume_ml INTEGER NOT NULL,
-                cree_le TEXT NOT NULL DEFAULT (datetime('now'))
-            )"
-        );
+        $chemin = dirname(__DIR__) . '/database/schema.sql';
+        $sql = file_get_contents($chemin);
+
+        if ($sql === false) {
+            throw new RuntimeException('Fichier de schéma introuvable : ' . $chemin);
+        }
+
+        $this->pdo->exec($sql);
     }
 }
