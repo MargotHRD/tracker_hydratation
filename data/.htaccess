@@ -1,0 +1,3 @@
+# Sous Apache (XAMPP) : interdit tout accès HTTP direct à la base SQLite.
+# Note : le serveur intégré « php -S » ignore ce fichier.
+Require all denied

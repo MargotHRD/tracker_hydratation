@@ -1,4 +1,12 @@
+# Base de données SQLite locale (données personnelles, ne jamais versionner)
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/*.db-journal
 data.db
 *.db
+
+# Éditeur / système
+.vscode/
 .DS_Store
-Thumbs.dbgit add .
+Thumbs.db
