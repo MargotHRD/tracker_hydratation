@@ -49,7 +49,7 @@ $objectif_litres = number_format($objectif_ml / 1000, 2, ',', ' ');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Objectif Eau — Tracker d'hydratation</title>
-    <link rel="stylesheet" href="public/style.css">
+    <link rel="stylesheet" href="public/style.css?v=<?= filemtime(__DIR__ . '/../public/style.css') ?>">
 </head>
 <body>
 <main class="conteneur">
