@@ -2,15 +2,29 @@
 declare(strict_types=1);
 
 /**
- * Point d'entrée unique de l'application « Objectif Eau » (routeur minimal).
+ * Point d'entrée unique de l'application « Objectif Eau » (Front Controller / routeur minimal).
  *
- * Lancement : php -S localhost:8000
+ * ARCHITECTURE MVC :
+ * Toutes les requêtes HTTP (GET, POST) passent par ce fichier unique qui :
+ *   1. Initialise l'environnement (fuseau horaire, session sécurisée).
+ *   2. Charge les dépendances (Modèles + Contrôleur).
+ *   3. Instancie la connexion à la base (Database) et l'injecte dans le modèle puis le contrôleur.
+ *   4. Oriente la requête vers la bonne méthode du contrôleur selon la méthode HTTP.
+ *
+ * Lancement en local : php -S localhost:8000 (ou via XAMPP / Apache).
  */
 
-date_default_timezone_set('Europe/Paris'); // « le jour » doit suivre l'heure française
+// Fuseau horaire français pour que la notion de « jour » (date('Y-m-d')) corresponde à l'heure locale.
+date_default_timezone_set('Europe/Paris');
 
-// Cookie de session durci : inaccessible au JavaScript (HttpOnly) et non envoyé
-// lors des requêtes inter-sites (SameSite), ce qui complète la protection CSRF.
+// SÉCURITÉ, RESSOURCES SERVEUR, GREEN IT & RGPD (Gestion de session) :
+// - httponly : empêche JavaScript (document.cookie) de lire l'identifiant de session (protection XSS).
+// - samesite=Lax : bloque l'envoi du cookie sur les requêtes inter-sites (renforce la protection CSRF).
+// - Durée de session (24h max recommandée en soutenance BTS SIO) :
+//     1. Sécurité : limite le risque sur un poste partagé et réduit la fenêtre de vol de cookie (session hijacking).
+//     2. Ressources serveur : évite l'accumulation de milliers de fichiers de session inutiles (garbage collector).
+//     3. Green IT (sobriété numérique) : évite le stockage superflu de données « mortes » sur le serveur.
+//     4. RGPD (minimisation des données) : garantit la suppression automatique des données personnelles (poids).
 session_set_cookie_params([
     'httponly' => true,
     'samesite' => 'Lax',

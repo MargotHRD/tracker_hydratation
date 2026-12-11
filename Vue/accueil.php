@@ -2,7 +2,16 @@
 declare(strict_types=1);
 
 /**
- * Vue d'accueil. Aucune requête SQL ici : les données arrivent déjà prêtes depuis le contrôleur.
+ * Vue d'accueil (Couche Vue MVC — uniquement de l'affichage HTML + PHP minimal).
+ *
+ * SÉCURITÉ (Protection XSS - Cross-Site Scripting) :
+ * Toute donnée dynamique affichée dans le HTML passe par echapper() (htmlspecialchars).
+ *
+ * ACCESSIBILITÉ (RGAA / ARIA) :
+ * Utilisation de balises sémantiques (<main>, <header>, <section>, <footer>) et
+ * d'attributs ARIA (role="progressbar", aria-valuenow, role="status") pour les lecteurs d'écran.
+ *
+ * Aucune requête SQL ici : les données arrivent déjà prêtes depuis le contrôleur.
  *
  * Variables fournies par HydratationControleur::afficher() :
  * @var array<string, mixed>                  $profil

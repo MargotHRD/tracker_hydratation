@@ -2,8 +2,15 @@
 declare(strict_types=1);
 
 /**
- * Gestion de la connexion PDO vers une base SQLite locale.
- * Crée automatiquement le dossier data/, le fichier .db et la table verre.
+ * Gestion de la connexion PDO vers une base SQLite locale (Couche Modèle / Accès aux données).
+ *
+ * POURQUOI SQLite + PDO ?
+ * - SQLite : base de données embarquée dans un simple fichier (.db), sans serveur SQL à configurer
+ *   (idéal pour un projet léger, portable et sobre en ressources — approche Green IT).
+ * - PDO (PHP Data Objects) : interface d'abstraction qui permettrait de migrer vers MySQL/MariaDB
+ *   avec un minimum de changements, tout en supportant les requêtes préparées contre l'injection SQL.
+ *
+ * Crée automatiquement le dossier data/, le fichier .db et la table verre au premier lancement.
  */
 class Database
 {

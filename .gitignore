@@ -1,4 +1,7 @@
+# Fichiers ignorés par Git (ne doivent pas être versionnés ni envoyés sur GitHub)
+
 # Identifiants de connexion locaux (si un jour ajoutés dans un fichier .env)
+# SÉCURITÉ : évite de publier des secrets/mots de passe dans un dépôt public.
 .env
 .env.local
 

@@ -1,5 +1,5 @@
 <?php
-// calcul.php
+// Modele/calcul.php — Fonctions métier pures (sans accès base de données ni HTML)
 declare(strict_types=1);
 
 /**
@@ -7,6 +7,10 @@ declare(strict_types=1);
  *
  * Formule : 35 mL/kg + 500 mL par heure d'activité + 500 mL forfaitaires s'il fait chaud,
  * arrondie à la dizaine de mL.
+ *
+ * POURQUOI ISOLER CES FONCTIONS ?
+ * Séparer la logique de calcul du contrôleur et de la vue facilite la maintenance
+ * et permet de tester ces fonctions unitairement sans base de données ni navigateur.
  *
  * @param float $poids_kg          Poids de la personne en kilogrammes.
  * @param int   $minutes_activite  Durée d'activité physique du jour, en minutes.

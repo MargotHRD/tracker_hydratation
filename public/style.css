@@ -1,4 +1,15 @@
-/* Objectif Eau — feuille de style (thème eau / bleu, responsive) */
+/* ============================================================================
+ * Objectif Eau — feuille de style (thème eau / bleu, responsive)
+ *
+ * CHOIX TECHNIQUES :
+ * - Variables CSS (:root) : centralisent la palette de couleurs et les rayons
+ *   pour faciliter la maintenance et garantir une cohérence visuelle.
+ * - Mobile-first + CSS Grid (@media min-width: 800px) : affichage en colonne
+ *   sur mobile, puis passage en grille 2 colonnes plus large que haute sur écran
+ *   large (desktop) pour limiter le défilement vertical.
+ * - Police système (system-ui) : évite de charger des polices externes (Google Fonts),
+ *   ce qui améliore les performances et réduit l'empreinte réseau (Green IT).
+ * ============================================================================ */
 
 :root {
     --bleu-fonce: #0b4f8a;

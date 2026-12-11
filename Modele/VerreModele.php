@@ -2,10 +2,16 @@
 declare(strict_types=1);
 
 /**
- * Accès aux données de la table « verre ».
+ * Accès aux données de la table « verre » (Couche Modèle — Pattern DAO / Repository).
  *
- * SÉCURITÉ : toutes les requêtes sont PRÉPARÉES (prepare + execute avec paramètres nommés).
- * Les valeurs ne sont jamais concaténées dans le SQL : c'est la protection contre l'injection SQL.
+ * SÉCURITÉ (Injection SQL) :
+ * Toutes les requêtes sont PRÉPARÉES (prepare + execute avec paramètres nommés :jour, :volume_ml).
+ * Les valeurs ne sont jamais concaténées dans le SQL : le SGBD sépare strictement
+ * la structure de la requête des données, ce qui bloque toute injection SQL.
+ *
+ * ARCHITECTURE :
+ * Ce modèle ne connaît ni $_POST, ni $_SESSION, ni le HTML. Il ne fait que lire
+ * et écrire en base de données.
  */
 class VerreModele
 {

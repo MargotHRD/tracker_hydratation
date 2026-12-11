@@ -1,8 +1,11 @@
 -- ============================================================================
--- Objectif Eau : schéma de la base MySQL / MariaDB (XAMPP)
+-- Objectif Eau : schéma de référence MySQL / MariaDB (XAMPP)
 --
--- Import manuel possible dans phpMyAdmin (onglet « Importer »).
--- Le script est aussi rejoué automatiquement par Modele/Database.php.
+-- NOTE ARCHITECTURE :
+-- L'application utilise actuellement SQLite (via Modele/Database.php) pour sa
+-- simplicité de déploiement et sa sobriété (Green IT). Ce fichier SQL sert de
+-- schéma de référence pour une éventuelle migration vers MySQL/MariaDB
+-- (import manuel possible dans phpMyAdmin, onglet « Importer »).
 -- Il est idempotent : IF NOT EXISTS permet de le relancer sans erreur.
 -- ============================================================================
 

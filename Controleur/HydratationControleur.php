@@ -2,10 +2,17 @@
 declare(strict_types=1);
 
 /**
- * Contrôleur principal de l'application « Objectif Eau ».
+ * Contrôleur principal de l'application « Objectif Eau » (Couche Contrôleur MVC).
  *
- * Il fait le lien entre les requêtes HTTP, le modèle (VerreModele), les fonctions
- * de calcul (calcul.php) et la vue (Vue/accueil.php). La session doit déjà être démarrée.
+ * RÔLE DU CONTRÔLEUR :
+ * - Orchestre les échanges entre les requêtes HTTP, le Modèle (VerreModele),
+ *   les fonctions métier (calcul.php) et la Vue (Vue/accueil.php).
+ * - Valide strictement toutes les entrées utilisateur côté serveur (les attributs HTML
+ *   min/max/required peuvent être contournés dans l'inspecteur du navigateur).
+ * - Protège les formulaires contre les attaques CSRF (jeton aléatoire + hash_equals).
+ * - Applique le pattern PRG (Post-Redirect-Get) pour éviter la resoumission de formulaire au F5.
+ *
+ * La session doit déjà être démarrée (faite dans index.php).
  */
 class HydratationControleur
 {
