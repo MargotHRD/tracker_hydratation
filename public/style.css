@@ -29,9 +29,32 @@ body {
 }
 
 .conteneur {
-    max-width: 640px;
+    max-width: 1080px;
     margin: 0 auto;
-    padding: 1.5rem 1rem 3rem;
+    padding: 1.5rem 1.5rem 3rem;
+}
+
+@media (min-width: 800px) {
+    .conteneur {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+        align-items: start;
+    }
+
+    .entete,
+    .flash,
+    .pied {
+        grid-column: 1 / -1;
+    }
+
+    .carte {
+        margin-bottom: 0;
+    }
+
+    .carte[aria-labelledby="titre-progression"] {
+        grid-column: 1 / -1;
+    }
 }
 
 .entete {
@@ -95,7 +118,7 @@ body {
 
 .jauge-remplissage {
     height: 100%;
-    background: linear-gradient(90deg, #64b5f6, var(--bleu));
+    background: linear-gradient(90deg, #e53935 0%, #8e24aa 25%, #fb8c00 50%, #fdd835 75%, #1e88e5 100%);
     border-radius: 999px;
     transition: width 0.8s ease;
 }
