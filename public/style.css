@@ -1,5 +1,5 @@
 /* ============================================================================
- * Objectif Eau — feuille de style (thème eau / bleu, responsive)
+ * Objectif Eau — feuille de style (thème rose & orange pastel, responsive)
  *
  * CHOIX TECHNIQUES :
  * - Variables CSS (:root) : centralisent la palette de couleurs et les rayons
@@ -9,16 +9,23 @@
  *   large (desktop) pour limiter le défilement vertical.
  * - Police système (system-ui) : évite de charger des polices externes (Google Fonts),
  *   ce qui améliore les performances et réduit l'empreinte réseau (Green IT).
+ * - Couleurs pastel pour le fond, la barre et les boutons ; les textes restent
+ *   foncés pour garder un contraste suffisant (accessibilité RGAA).
  * ============================================================================ */
 
 :root {
-    --bleu-fonce: #0b4f8a;
-    --bleu: #1e88e5;
-    --bleu-clair: #e3f2fd;
-    --bleu-pale: #f4f9fe;
-    --texte: #1b2a38;
-    --texte-doux: #5b6b7a;
-    --bordure: #d3e3f1;
+    --rose-fonce: #9c3d63;
+    --rose-vif: #c94f78;
+    --rose: #f7b6cc;
+    --rose-clair: #fde3ec;
+    --orange: #ffc09f;
+    --orange-fonce: #a4502a;
+    --orange-clair: #fff0e6;
+    --orange-pale: #fff9f5;
+    --texte: #3d2b35;
+    --texte-bouton: #5c1f3d;
+    --texte-doux: #7a6470;
+    --bordure: #f5d5e0;
     --succes: #1b7f4b;
     --succes-fond: #e6f6ee;
     --erreur: #b3261e;
@@ -35,7 +42,7 @@ body {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     line-height: 1.5;
     color: var(--texte);
-    background: linear-gradient(180deg, var(--bleu-clair) 0%, var(--bleu-pale) 60%, #ffffff 100%);
+    background: linear-gradient(180deg, var(--rose-clair) 0%, var(--orange-pale) 60%, #ffffff 100%);
     min-height: 100vh;
 }
 
@@ -75,8 +82,22 @@ body {
 
 .entete h1 {
     margin: 0;
-    color: var(--bleu-fonce);
+    color: var(--rose-fonce);
     font-size: 2rem;
+}
+
+/* Logo SVG (remplace l'ancien émoji) placé à gauche du titre */
+.titre-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+}
+
+.logo {
+    width: 2.2rem;
+    height: 2.2rem;
+    flex: 0 0 auto;
 }
 
 .sous-titre {
@@ -91,13 +112,13 @@ body {
     border-radius: var(--rayon);
     padding: 1.25rem;
     margin-bottom: 1rem;
-    box-shadow: 0 2px 8px rgba(11, 79, 138, 0.06);
+    box-shadow: 0 2px 8px rgba(156, 61, 99, 0.08);
 }
 
 .carte h2 {
     margin: 0 0 0.75rem;
     font-size: 1.15rem;
-    color: var(--bleu-fonce);
+    color: var(--rose-fonce);
 }
 
 /* Cible */
@@ -108,7 +129,7 @@ body {
 
 .cible strong {
     font-size: 2rem;
-    color: var(--bleu);
+    color: var(--rose-vif);
 }
 
 .mention {
@@ -121,7 +142,7 @@ body {
 .jauge {
     width: 100%;
     height: 28px;
-    background: var(--bleu-clair);
+    background: var(--rose-clair);
     border-radius: 999px;
     overflow: hidden;
     border: 1px solid var(--bordure);
@@ -129,7 +150,7 @@ body {
 
 .jauge-remplissage {
     height: 100%;
-    background: linear-gradient(90deg, #e53935 0%, #8e24aa 25%, #fb8c00 50%, #fdd835 75%, #1e88e5 100%);
+    background: linear-gradient(90deg, var(--rose) 0%, var(--orange) 100%);
     border-radius: 999px;
     transition: width 0.8s ease;
 }
@@ -145,7 +166,7 @@ body {
     margin: 0.25rem 0 1rem;
     text-align: center;
     font-size: 1.25rem;
-    color: var(--bleu-fonce);
+    color: var(--rose-fonce);
 }
 
 /* Boutons d'action */
@@ -176,27 +197,27 @@ body {
 
 .bouton:focus-visible,
 input:focus-visible {
-    outline: 3px solid #90caf9;
+    outline: 3px solid #f48fb1;
     outline-offset: 2px;
 }
 
 .bouton-principal {
-    background: var(--bleu);
-    color: #ffffff;
+    background: var(--rose);
+    color: var(--texte-bouton);
 }
 
 .bouton-principal:hover {
-    background: var(--bleu-fonce);
+    background: var(--orange);
 }
 
 .bouton-secondaire {
     background: #ffffff;
-    color: var(--bleu-fonce);
-    border-color: var(--bleu);
+    color: var(--orange-fonce);
+    border-color: var(--orange);
 }
 
 .bouton-secondaire:hover {
-    background: var(--bleu-clair);
+    background: var(--orange-clair);
 }
 
 .bouton-danger {
@@ -226,8 +247,8 @@ input:focus-visible {
 }
 
 .liste-verres li {
-    background: var(--bleu-clair);
-    color: var(--bleu-fonce);
+    background: var(--orange-clair);
+    color: var(--orange-fonce);
     padding: 0.2rem 0.7rem;
     border-radius: 999px;
     font-size: 0.9rem;
@@ -260,21 +281,69 @@ input:focus-visible {
 }
 
 /* Messages flash */
+/* Notification « toast » : apparaît en bas à droite, disparaît seule après quelques secondes,
+ * ou via la croix. Position fixe : elle ne décale pas la mise en page. */
 .flash {
-    padding: 0.75rem 1rem;
-    border-radius: 10px;
-    margin: 0 0 1rem;
-    font-weight: 600;
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: min(360px, calc(100vw - 2rem));
+    margin: 0;
+    padding: 0.6rem 0.5rem 0.6rem 1rem;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(156, 61, 99, 0.18);
+    font-size: 0.9rem;
+    font-weight: 500;
+    animation: flash-disparaitre 0.5s ease 4s forwards;
+}
+
+@keyframes flash-disparaitre {
+    to {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(8px);
+    }
+}
+
+.flash-fermer {
+    flex: 0 0 auto;
+    padding: 0 0.4rem;
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 1.2rem;
+    line-height: 1;
+    color: inherit;
+    cursor: pointer;
+}
+
+.flash-fermer:hover {
+    background: rgba(0, 0, 0, 0.06);
 }
 
 .flash-succes {
-    background: var(--succes-fond);
-    color: var(--succes);
+    background: #fff3b0;
+    color: #6b5300;
 }
 
 .flash-erreur {
     background: var(--erreur-fond);
     color: var(--erreur);
+}
+
+/* Confettis (objectif atteint) : calque plein écran, ne bloque pas les clics */
+.confettis {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1000;
 }
 
 .pied {
