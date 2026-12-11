@@ -42,9 +42,7 @@ try {
             echo 'Méthode non autorisée.';
     }
 } catch (Throwable $erreur) {
-    // On journalise le détail côté serveur mais on ne l'affiche pas : il pourrait
-    // révéler des chemins ou la structure de la base à un attaquant.
     error_log((string) $erreur);
     http_response_code(500);
-    echo 'Une erreur interne est survenue. Veuillez réessayer plus tard.';
+    echo '<pre>' . htmlspecialchars($erreur->getMessage() . "\n\n" . $erreur->getFile() . ' ligne ' . $erreur->getLine()) . '</pre>';
 }
