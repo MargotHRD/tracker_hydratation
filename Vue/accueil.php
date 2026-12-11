@@ -23,6 +23,7 @@ declare(strict_types=1);
  * @var string                                $csrf_token
  * @var array{type: string, message: string}|null $flash
  * @var array<int, int>                       $volumes_autorises
+ * @var bool                                  $objectif_personnalise (true si l'utilisateur a fixé sa cible)
  */
 
 if (!function_exists('echapper')) {
@@ -42,16 +43,40 @@ if (!function_exists('echapper')) {
 }
 
 $objectif_litres = number_format($objectif_ml / 1000, 2, ',', ' ');
+$objectif_perso_valeur = $objectif_personnalise
+    ? number_format($objectif_ml / 1000, 2, ',', '')
+    : '';
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="clair">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Objectif Eau — Tracker d'hydratation</title>
     <link rel="stylesheet" href="public/style.css?v=<?= filemtime(__DIR__ . '/../public/style.css') ?>">
+    <script>
+    /* Thème appliqué avant l'affichage (évite un flash clair en mode sombre).
+     * Choix mémorisé dans le navigateur, sinon suit le réglage du système. */
+    (function () {
+        var theme = null;
+        try { theme = localStorage.getItem('theme'); } catch (e) { /* stockage indisponible */ }
+        if (theme !== 'sombre' && theme !== 'clair') {
+            theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+    })();
+    </script>
 </head>
 <body>
+<button type="button" class="bouton-theme" id="bouton-theme">
+    <svg class="icone-soleil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4.5" fill="currentColor"/>
+        <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>
+    </svg>
+    <svg class="icone-lune" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+        <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/>
+    </svg>
+</button>
 <main class="conteneur">
     <header class="entete">
         <h1 class="titre-logo">
@@ -75,14 +100,48 @@ $objectif_litres = number_format($objectif_ml / 1000, 2, ',', ' ');
 
     <section class="carte" aria-labelledby="titre-cible">
         <h2 id="titre-cible">Cible quotidienne indicative</h2>
-        <p class="cible">
-            <strong><?= echapper($objectif_ml) ?> mL</strong>
-            <span>(soit <?= echapper($objectif_litres) ?> L)</span>
-        </p>
-        <p class="mention">
-            Estimation heuristique (35 mL/kg + activité + chaleur), à titre indicatif.
-            Ce n'est pas un avis médical.
-        </p>
+        <div class="cible-entete">
+            <p class="cible">
+                <strong><?= echapper($objectif_litres) ?> L</strong>
+                <span>(<?= echapper($objectif_ml) ?> mL)</span>
+            </p>
+
+        </div>
+        <div class="cible-mention-ligne">
+            <p class="mention">
+                <?php if ($objectif_personnalise) : ?>
+                    Objectif personnalisé.
+                <?php else : ?>
+                    Estimation heuristique (35 mL/kg + activité + chaleur), à titre indicatif.
+                    Ce n'est pas un avis médical.
+                <?php endif; ?>
+            </p>
+
+            <?php if ($objectif_personnalise) : ?>
+                <form method="post" action="index.php" class="cible-reset">
+                    <input type="hidden" name="csrf_token" value="<?= echapper($csrf_token) ?>">
+                    <input type="hidden" name="action" value="objectif_auto">
+                    <button type="submit" class="bouton bouton-secondaire">Calcul automatique</button>
+                </form>
+            <?php endif; ?>
+        </div>
+
+        <div class="cible-perso">
+            <div class="cible-perso-entete">
+                <label for="objectif_litres">Objectif personnalisé (entre 0,5 et 10 L)</label>
+            </div>
+
+        <form method="post" action="index.php" class="cible-perso-form">
+            <input type="hidden" name="csrf_token" value="<?= echapper($csrf_token) ?>">
+            <input type="hidden" name="action" value="maj_objectif">
+            <div class="cible-perso-ligne">
+                <input type="text" inputmode="decimal" id="objectif_litres" name="objectif_litres"
+                       placeholder="<?= $objectif_personnalise ? '' : 'ex. 2,5' ?>" value="">
+                <button type="submit" class="bouton bouton-secondaire">Valider</button>
+            </div>
+        </form>
+        </div>
+
     </section>
 
     <section class="carte" aria-labelledby="titre-profil">
@@ -238,5 +297,26 @@ $objectif_litres = number_format($objectif_ml / 1000, 2, ',', ' ');
 })();
 </script>
 <?php endif; ?>
+<script>
+/* Bascule clair / sombre : mémorise le choix et met à jour le libellé accessible du bouton. */
+(function () {
+    var bouton = document.getElementById('bouton-theme');
+
+    function majLibelle() {
+        var sombre = document.documentElement.getAttribute('data-theme') === 'sombre';
+        bouton.setAttribute('aria-label', sombre ? 'Passer en mode clair' : 'Passer en mode sombre');
+        bouton.setAttribute('title', bouton.getAttribute('aria-label'));
+    }
+
+    bouton.addEventListener('click', function () {
+        var suivant = document.documentElement.getAttribute('data-theme') === 'sombre' ? 'clair' : 'sombre';
+        document.documentElement.setAttribute('data-theme', suivant);
+        try { localStorage.setItem('theme', suivant); } catch (e) { /* stockage indisponible */ }
+        majLibelle();
+    });
+
+    majLibelle();
+})();
+</script>
 </body>
 </html>

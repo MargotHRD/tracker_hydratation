@@ -30,7 +30,34 @@
     --succes-fond: #e6f6ee;
     --erreur: #b3261e;
     --erreur-fond: #fdecea;
+    --fond-carte: #ffffff;
+    --fond-champ: #ffffff;
+    --degrade-haut: var(--rose-clair);
+    --degrade-bas: #ffffff;
     --rayon: 14px;
+}
+
+/* Mode sombre : même palette, couleurs de fond et de texte inversées.
+ * Activé par l'attribut data-theme="sombre" sur <html> (voir Vue/accueil.php). */
+[data-theme="sombre"] {
+    --rose-fonce: #f4a3c4;
+    --rose-vif: #f58bb0;
+    --rose-clair: #3a2430;
+    --orange-fonce: #f7b98f;
+    --orange-clair: #3a2a23;
+    --orange-pale: #1d1519;
+    --texte: #f5e9ef;
+    --texte-doux: #bfa9b5;
+    --bordure: #4a3440;
+    --succes: #8fd6aa;
+    --succes-fond: #1f3a2b;
+    --erreur: #ff9b93;
+    --erreur-fond: #3d1f1f;
+    --fond-carte: #2a1f26;
+    --fond-champ: #1f171b;
+    --degrade-haut: #2a1d25;
+    --degrade-bas: #140e12;
+    color-scheme: dark;
 }
 
 * {
@@ -42,7 +69,7 @@ body {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     line-height: 1.5;
     color: var(--texte);
-    background: linear-gradient(180deg, var(--rose-clair) 0%, var(--orange-pale) 60%, #ffffff 100%);
+    background: linear-gradient(180deg, var(--degrade-haut) 0%, var(--orange-pale) 60%, var(--degrade-bas) 100%);
     min-height: 100vh;
 }
 
@@ -107,7 +134,7 @@ body {
 
 /* Cartes */
 .carte {
-    background: #ffffff;
+    background: var(--fond-carte);
     border: 1px solid var(--bordure);
     border-radius: var(--rayon);
     padding: 1.25rem;
@@ -211,7 +238,7 @@ input:focus-visible {
 }
 
 .bouton-secondaire {
-    background: #ffffff;
+    background: var(--fond-carte);
     color: var(--orange-fonce);
     border-color: var(--orange);
 }
@@ -221,7 +248,7 @@ input:focus-visible {
 }
 
 .bouton-danger {
-    background: #ffffff;
+    background: var(--fond-carte);
     color: var(--erreur);
     border-color: var(--erreur);
 }
@@ -270,6 +297,8 @@ input:focus-visible {
     font: inherit;
     border: 1px solid var(--bordure);
     border-radius: 10px;
+    background: var(--fond-champ);
+    color: var(--texte);
 }
 
 .formulaire .case {
@@ -278,6 +307,108 @@ input:focus-visible {
     gap: 0.5rem;
     font-weight: 400;
     margin: 0.25rem 0 0.5rem;
+}
+
+/* Case à cocher aux couleurs du projet (rose) */
+.formulaire .case input[type="checkbox"] {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--rose-vif);
+    cursor: pointer;
+}
+
+/* Objectif personnalisé (dans la carte « Cible quotidienne ») */
+.cible-perso {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--bordure);
+}
+
+.cible-perso label {
+    display: block;
+    font-weight: 600;
+}
+
+/* Ligne « libellé + bouton calcul automatique » */
+.cible-perso-entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.6rem;
+    margin-bottom: 0.4rem;
+}
+
+.cible-perso-entete label {
+    margin: 0;
+}
+
+.cible-perso-form {
+    margin: 0;
+}
+
+.cible-perso-ligne {
+    display: flex;
+    gap: 0.5rem;
+    align-items: stretch;
+}
+
+.cible-perso-ligne input[type="text"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.6rem 0.75rem;
+    font: inherit;
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+    background: var(--fond-champ);
+    color: var(--texte);
+}
+
+.cible-perso-ligne input[type="text"]::placeholder {
+    color: var(--texte-doux);
+}
+
+.cible-perso-ligne .bouton {
+    width: auto;
+    flex: 0 0 auto;
+}
+
+/* Ligne « cible » */
+.cible-entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.cible-entete .cible {
+    margin: 0;
+}
+
+/* Ligne « mention + bouton calcul automatique » (bouton à droite) */
+.cible-mention-ligne {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.cible-mention-ligne .mention {
+    margin: 0.5rem 0 0;
+}
+
+.cible-reset {
+    margin: 0.5rem 0 0 auto;
+}
+
+.cible-reset .bouton {
+    width: auto;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8rem;
+    border-radius: 999px;
 }
 
 /* Messages flash */
@@ -331,6 +462,11 @@ input:focus-visible {
     color: #6b5300;
 }
 
+[data-theme="sombre"] .flash-succes {
+    background: #4a4018;
+    color: #ffe98a;
+}
+
 .flash-erreur {
     background: var(--erreur-fond);
     color: var(--erreur);
@@ -363,9 +499,63 @@ input:focus-visible {
     }
 }
 
+/* Bouton de changement de thème (haut à gauche) */
+.bouton-theme {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 950;
+    width: 2.6rem;
+    height: 2.6rem;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--bordure);
+    border-radius: 50%;
+    background: var(--fond-carte);
+    color: var(--rose-vif);
+    box-shadow: 0 2px 8px rgba(156, 61, 99, 0.12);
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.bouton-theme:hover {
+    background: var(--orange-clair);
+}
+
+.bouton-theme svg {
+    grid-area: 1 / 1;
+    width: 1.4rem;
+    height: 1.4rem;
+    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+}
+
+/* Clair : le soleil est visible, la lune est cachée (tournée et réduite) */
+.icone-lune {
+    opacity: 0;
+    transform: rotate(-120deg) scale(0.3);
+}
+
+.icone-soleil {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+}
+
+/* Sombre : la lune apparaît en tournant, le soleil disparaît */
+[data-theme="sombre"] .icone-lune {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+}
+
+[data-theme="sombre"] .icone-soleil {
+    opacity: 0;
+    transform: rotate(120deg) scale(0.3);
+}
+
 @media (prefers-reduced-motion: reduce) {
     .jauge-remplissage,
-    .bouton {
+    .bouton,
+    .bouton-theme svg {
         transition: none;
     }
 }

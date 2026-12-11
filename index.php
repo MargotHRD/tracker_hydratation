@@ -25,7 +25,10 @@ date_default_timezone_set('Europe/Paris');
 //     2. Ressources serveur : évite l'accumulation de milliers de fichiers de session inutiles (garbage collector).
 //     3. Green IT (sobriété numérique) : évite le stockage superflu de données « mortes » sur le serveur.
 //     4. RGPD (minimisation des données) : garantit la suppression automatique des données personnelles (poids).
+// Durée de vie de la session : 24 h (86 400 s), renouvelée à chaque visite.
+ini_set('session.gc_maxlifetime', '86400');
 session_set_cookie_params([
+    'lifetime' => 86400,
     'httponly' => true,
     'samesite' => 'Lax',
 ]);

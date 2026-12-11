@@ -24,6 +24,10 @@ class HydratationControleur
     private const ACTIVITE_MIN = 0;
     private const ACTIVITE_MAX = 600;
 
+    /** Objectif personnalisé (mL) accepté : entre 0,5 L et 10 L. */
+    private const OBJECTIF_PERSO_MIN_ML = 500;
+    private const OBJECTIF_PERSO_MAX_ML = 10000;
+
     /**
      * Prépare la session : profil par défaut et jeton CSRF.
      *
@@ -36,6 +40,7 @@ class HydratationControleur
                 'poids_kg' => 70.0,
                 'minutes_activite' => 30,
                 'chaud' => false,
+                'objectif_perso_ml' => null, // null = cible calculée automatiquement
             ];
         }
 
@@ -56,11 +61,16 @@ class HydratationControleur
         $profil = $_SESSION['profil'];
         $jour = date('Y-m-d');
 
-        $objectif_ml = objectif_eau_ml(
-            (float) $profil['poids_kg'],
-            (int) $profil['minutes_activite'],
-            (bool) $profil['chaud']
-        );
+        // Cible personnalisée (saisie par l'utilisateur) si elle existe, sinon cible calculée.
+        $objectif_perso = $profil['objectif_perso_ml'] ?? null;
+        $objectif_personnalise = is_int($objectif_perso);
+        $objectif_ml = $objectif_personnalise
+            ? $objectif_perso
+            : objectif_eau_ml(
+                (float) $profil['poids_kg'],
+                (int) $profil['minutes_activite'],
+                (bool) $profil['chaud']
+            );
         $total_ml = $this->verreModele->obtenirTotalJour($jour);
         $pourcentage = calculer_pourcentage($total_ml, $objectif_ml);
         $message = message_diagnostic($pourcentage);
@@ -91,6 +101,8 @@ class HydratationControleur
 
         match ($action) {
             'maj_profil' => $this->majProfil(),
+            'maj_objectif' => $this->majObjectif(),
+            'objectif_auto' => $this->objectifAuto(),
             'ajouter_verre' => $this->ajouterVerre($jour),
             'retirer_verre' => $this->retirerVerre($jour),
             'reset_jour' => $this->resetJour($jour),
@@ -157,12 +169,48 @@ class HydratationControleur
             return;
         }
 
+        // L'objectif personnalisé a son propre formulaire (majObjectif) : on le conserve tel quel.
         $_SESSION['profil'] = [
             'poids_kg' => (float) $poids,
             'minutes_activite' => (int) $minutes,
             'chaud' => $chaud,
+            'objectif_perso_ml' => $_SESSION['profil']['objectif_perso_ml'] ?? null,
         ];
         $this->flash('succes', 'Profil mis à jour.');
+    }
+
+    /**
+     * Action « maj_objectif » : enregistre l'objectif personnalisé saisi en litres.
+     * Un champ vide est refusé : pour revenir au calcul, il faut utiliser « objectif_auto ».
+     *
+     * @return void
+     */
+    private function majObjectif(): void
+    {
+        $objectifBrut = $_POST['objectif_litres'] ?? '';
+        $litres = is_string($objectifBrut)
+            ? filter_var(str_replace(',', '.', trim($objectifBrut)), FILTER_VALIDATE_FLOAT)
+            : false;
+        $ml = $litres === false ? false : (int) round($litres * 1000);
+
+        if ($ml === false || $ml < self::OBJECTIF_PERSO_MIN_ML || $ml > self::OBJECTIF_PERSO_MAX_ML) {
+            $this->flash('erreur', "L'objectif personnalisé doit être compris entre 0,5 et 10 litres.");
+            return;
+        }
+
+        $_SESSION['profil']['objectif_perso_ml'] = $ml;
+        $this->flash('succes', 'Objectif personnalisé enregistré.');
+    }
+
+    /**
+     * Action « objectif_auto » : supprime l'objectif personnalisé et revient au calcul automatique.
+     *
+     * @return void
+     */
+    private function objectifAuto(): void
+    {
+        $_SESSION['profil']['objectif_perso_ml'] = null;
+        $this->flash('succes', 'Cible remise en calcul automatique.');
     }
 
     /**
